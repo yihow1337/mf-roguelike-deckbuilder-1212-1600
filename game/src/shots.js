@@ -219,6 +219,8 @@ function deathShot(session) {
   run.stats = { rooms: 14, kills: 21, elites: 1, turns: 57, cards: run.deck.length, depthReached: 2 };
   run.combat.enemies[0].hp = 17;
   run.scene = 'death';
+  // the fight's floating numbers belong to the fight, not to the screen that follows it
+  session.fx.clear();
   return 1.8;
 }
 

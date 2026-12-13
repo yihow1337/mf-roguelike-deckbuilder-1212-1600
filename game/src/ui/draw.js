@@ -92,8 +92,11 @@ export function paragraph(ctx, string, x, y, width, options) {
   }
   if (line !== '') lines.push(line);
   ctx.restore();
+  // x is the left edge of the text box, so a centred or right-set paragraph has to be laid out
+  // against the far side of that box rather than against the edge itself
+  const anchor = o.align === 'center' ? x + width / 2 : o.align === 'right' ? x + width : x;
   lines.forEach((entry, index) => {
-    text(ctx, entry, x, y + index * lineHeight, Object.assign({}, o, { size }));
+    text(ctx, entry, anchor, y + index * lineHeight, Object.assign({}, o, { size }));
   });
   return lines.length * lineHeight;
 }

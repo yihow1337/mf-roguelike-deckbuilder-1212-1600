@@ -15,7 +15,8 @@ const SCALE = 0.76;
 /** The deck grid. In picker mode every card is clickable and the title says what for. */
 export function drawDeck(ctx, run, view) {
   const regions = { cards: [], buttons: [] };
-  ctx.fillStyle = 'rgba(5,8,14,0.93)';
+  // the fight behind this sheet must not compete with it: almost opaque, but not flat black
+  ctx.fillStyle = 'rgba(5,8,14,0.975)';
   ctx.fillRect(0, 0, 1280, 720);
   const picking = run.scene === 'select';
   const rows = sortedDeck(run.deck);
@@ -63,7 +64,7 @@ export function drawDeck(ctx, run, view) {
 
 /** The help sheet: the keys, the two resources and every status the spire can put on you. */
 export function drawHelp(ctx, run, view) {
-  ctx.fillStyle = 'rgba(5,8,14,0.95)';
+  ctx.fillStyle = 'rgba(5,8,14,0.98)';
   ctx.fillRect(0, 0, 1280, 720);
   text(ctx, 'HOW SPORELIGHT IS PLAYED', 640, 62, {
     size: 32, weight: 800, align: 'center', color: COLORS.cyan, title: true, letterSpacing: 3,

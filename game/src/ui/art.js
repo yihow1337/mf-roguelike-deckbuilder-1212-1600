@@ -33,8 +33,33 @@ function eyes(ctx, x, y, spread, radius, color, glowColor) {
   ctx.restore();
 }
 
+/** A hex colour mixed toward white (amount > 0) or toward the dark of the spire (amount < 0). */
+function shift(hex, amount) {
+  const value = parseInt(hex.slice(1), 16);
+  const mix = (channel) => {
+    const target = amount > 0 ? 255 : 18;
+    return Math.round(channel + (target - channel) * Math.abs(amount));
+  };
+  return `rgb(${mix((value >> 16) & 255)},${mix((value >> 8) & 255)},${mix(value & 255)})`;
+}
+
+/** A silhouette fill, lit from above: the spire's light falls from the Lanternwright's lamp. */
+function bodyFill(ctx, fill) {
+  const g = ctx.createLinearGradient(0, -96, 0, 84);
+  g.addColorStop(0, shift(fill, 0.22));
+  g.addColorStop(0.5, fill);
+  g.addColorStop(1, shift(fill, -0.32));
+  return g;
+}
+
+/** A body part. The fill is shaded from an upper-left highlight so the shape reads as round. */
 function blob(ctx, x, y, rx, ry, fill) {
-  ctx.fillStyle = fill;
+  const reach = Math.max(rx, ry);
+  const g = ctx.createRadialGradient(x - rx * 0.32, y - ry * 0.4, reach * 0.1, x, y, reach * 1.25);
+  g.addColorStop(0, shift(fill, 0.26));
+  g.addColorStop(0.55, fill);
+  g.addColorStop(1, shift(fill, -0.34));
+  ctx.fillStyle = g;
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -58,8 +83,16 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
   const [skin, shade, light] = PALETTES[art] || PALETTES.tick;
   const sway = Math.sin(time * 1.4) * 4 * scale;
   ctx.save();
-  ctx.translate(x, y + sway);
+  ctx.translate(x, y);
   ctx.scale(scale, scale);
+  // the shadow stays on the floor while the body sways above it, which is what sells the hover
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.beginPath();
+  ctx.ellipse(0, 62, 46 - sway * 0.6, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.translate(0, sway / scale);
   if (hurt > 0) {
     ctx.shadowColor = 'rgba(255,90,90,0.9)';
     ctx.shadowBlur = 28 * hurt;
@@ -73,7 +106,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'moth': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       ctx.beginPath();
       ctx.ellipse(-34, -10, 32, 44, -0.5 + Math.sin(time * 5) * 0.18, 0, Math.PI * 2);
       ctx.ellipse(34, -10, 32, 44, 0.5 - Math.sin(time * 5) * 0.18, 0, Math.PI * 2);
@@ -83,7 +116,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'choir': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       ctx.beginPath();
       ctx.moveTo(-40, 46);
       ctx.lineTo(-24, -44);
@@ -110,7 +143,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'bishop': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       ctx.beginPath();
       ctx.moveTo(-36, 52);
       ctx.quadraticCurveTo(-30, -40, 0, -62);
@@ -130,7 +163,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
     }
     case 'hound': {
       blob(ctx, 0, 6, 46, 26, shade);
-      ctx.fillStyle = skin;
+      ctx.fillStyle = bodyFill(ctx, skin);
       ctx.beginPath();
       ctx.moveTo(26, -8);
       ctx.lineTo(62, 2);
@@ -151,7 +184,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'chorister': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       ctx.beginPath();
       ctx.moveTo(-44, 56);
       ctx.lineTo(-20, -56);
@@ -159,7 +192,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       ctx.lineTo(44, 56);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = skin;
+      ctx.fillStyle = bodyFill(ctx, skin);
       ctx.beginPath();
       ctx.arc(0, -56, 26, Math.PI, 0);
       ctx.fill();
@@ -172,9 +205,9 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'knight': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       ctx.fillRect(-34, -34, 68, 86);
-      ctx.fillStyle = skin;
+      ctx.fillStyle = bodyFill(ctx, skin);
       ctx.beginPath();
       ctx.moveTo(-34, -34);
       ctx.lineTo(0, -62);
@@ -234,7 +267,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'chanter': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       ctx.beginPath();
       ctx.moveTo(-46, 58);
       ctx.quadraticCurveTo(-20, -30, 0, -66);
@@ -254,7 +287,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'bloomboss': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + time * 0.3;
         ctx.save();
@@ -271,7 +304,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'carillon': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       ctx.beginPath();
       ctx.moveTo(-64, 70);
       ctx.quadraticCurveTo(-54, -54, 0, -86);
@@ -292,7 +325,7 @@ export function drawCreature(ctx, art, x, y, scale, time, hurt) {
       break;
     }
     case 'hollowboss': {
-      ctx.fillStyle = shade;
+      ctx.fillStyle = bodyFill(ctx, shade);
       ctx.beginPath();
       ctx.moveTo(-86, 86);
       ctx.quadraticCurveTo(-70, -60, 0, -104);

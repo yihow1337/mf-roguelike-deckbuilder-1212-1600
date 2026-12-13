@@ -56,7 +56,6 @@ export function drawShop(ctx, run, view) {
   // relics for sale
   shop.relics.forEach((slot, index) => {
     const relic = relicById(slot.id);
-    const x = 150 + index * 0;
     const y = 470 + index * 92;
     const rect = { x: 60, y, w: 300, h: 80 };
     const affordable = !slot.sold && run.gold >= slot.price;
@@ -67,16 +66,16 @@ export function drawShop(ctx, run, view) {
       radius: 12,
     });
     drawRelicGlyph(ctx, relic.art, rect.x + 34, y + 40, 28, slot.sold ? COLORS.faint : COLORS.gold);
-    text(ctx, relic.name, rect.x + 60, y + 30, { size: 18, weight: 800, color: COLORS.text, title: true });
-    text(ctx, relic.text, rect.x + 60, y + 52, { size: 12.5, weight: 600, color: COLORS.dim, maxWidth: 230 });
-    pill(ctx, rect.x + rect.w - 78, y + 48, 68, 24, slot.sold ? 'SOLD' : `${slot.price} g`, {
+    text(ctx, relic.name, rect.x + 60, y + 30, { size: 18, weight: 800, color: COLORS.text, title: true, maxWidth: 148 });
+    text(ctx, relic.text, rect.x + 60, y + 54, { size: 12.5, weight: 600, color: COLORS.dim, maxWidth: rect.w - 76 });
+    // the price sits beside the name, clear of the sentence that explains the relic
+    pill(ctx, rect.x + rect.w - 78, y + 18, 68, 24, slot.sold ? 'SOLD' : `${slot.price} g`, {
       fill: 'rgba(10,16,26,0.9)', stroke: slot.sold ? COLORS.faint : COLORS.gold, color: slot.sold ? COLORS.faint : COLORS.gold, size: 14, radius: 7,
     });
     pill(ctx, rect.x - 2, y - 2, 26, 22, String(6 + index), {
       fill: 'rgba(8,13,21,0.95)', stroke: COLORS.cyan, color: COLORS.cyan, size: 13, radius: 6,
     });
     regions.relics.push({ rect, index });
-    if (x < 0) text(ctx, '', 0, 0, {});
   });
 
   // deck surgery
@@ -90,8 +89,11 @@ export function drawShop(ctx, run, view) {
   });
   drawIcon(ctx, 'blade', cut.x + 34, cut.y + 40, 26, shop.removed ? COLORS.faint : COLORS.danger);
   text(ctx, 'Cut a card', cut.x + 60, cut.y + 30, { size: 18, weight: 800, color: COLORS.text, title: true });
-  text(ctx, 'Remove one card from the deck for good.', cut.x + 60, cut.y + 52, { size: 12.5, weight: 600, color: COLORS.dim });
-  pill(ctx, cut.x + cut.w - 78, cut.y + 48, 68, 24, shop.removed ? 'USED' : `${shop.removePrice} g`, {
+  text(ctx, 'Remove one card from the deck for good.', cut.x + 60, cut.y + 54, {
+    size: 12.5, weight: 600, color: COLORS.dim, maxWidth: cut.w - 76,
+  });
+  // the price rides on the title line: the sentence below it needs the full width
+  pill(ctx, cut.x + cut.w - 78, cut.y + 18, 68, 24, shop.removed ? 'USED' : `${shop.removePrice} g`, {
     fill: 'rgba(10,16,26,0.9)', stroke: shop.removed ? COLORS.faint : COLORS.danger, color: shop.removed ? COLORS.faint : COLORS.danger, size: 14, radius: 7,
   });
   pill(ctx, cut.x - 2, cut.y - 2, 26, 22, 'X', {
