@@ -20,7 +20,7 @@ export function drawRest(ctx, run, view) {
     size: 16, weight: 600, align: 'center', color: COLORS.dim,
   });
 
-  const heal = Math.round(run.player.maxHp * 0.3);
+  const heal = run.mendAmount();
   const options = [
     { id: 'mend', key: '1', icon: 'heart', name: 'MEND', detail: `Recover ${heal} HP and sleep until the spire stirs.`, color: COLORS.mint },
     { id: 'forge', key: '2', icon: 'flame', name: 'FORGE', detail: 'Hold one card in the coals until it becomes its + form.', color: COLORS.gold },

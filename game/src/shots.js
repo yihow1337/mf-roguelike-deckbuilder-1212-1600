@@ -128,8 +128,9 @@ function battleShot(session) {
 function mapShot(session) {
   const run = session.run;
   run.depth = 2;
-  // this depth forks into an elite and a plain fight right where the walk stops
-  run.map = makeMap(makeRng(24), 2);
+  // this depth forks into a market and an elite right where the walk stops: the choice the map
+  // screen exists to pose
+  run.map = makeMap(makeRng(41), 2);
   walkTo(run, 4);
   run.player.hp = 63;
   run.player.maxHp = 88;
@@ -207,7 +208,8 @@ function victoryShot(session) {
   [4, 5, 8, 14, 17, 21].forEach((index) => {
     run.deck[index].upgraded = true;
   });
-  run.stats = { rooms: 29, kills: 46, elites: 4, turns: 118, cards: run.deck.length, depthReached: 3 };
+  // what a won run actually looks like: 21 rooms over three depths, measured from the play-tests
+  run.stats = { rooms: 21, kills: 38, elites: 3, turns: 94, cards: run.deck.length, depthReached: 3 };
   run.scene = 'victory';
   return 2.4;
 }
@@ -216,7 +218,7 @@ function deathShot(session) {
   const run = session.run;
   battleShot(session);
   run.player.hp = 0;
-  run.stats = { rooms: 14, kills: 21, elites: 1, turns: 57, cards: run.deck.length, depthReached: 2 };
+  run.stats = { rooms: 11, kills: 19, elites: 1, turns: 48, cards: run.deck.length, depthReached: 2 };
   run.combat.enemies[0].hp = 17;
   run.scene = 'death';
   // the fight's floating numbers belong to the fight, not to the screen that follows it
@@ -224,17 +226,22 @@ function deathShot(session) {
   return 1.8;
 }
 
-/** Walks the map forward `steps` rooms, always taking the first link, for a believable path. */
+/**
+ * Walks the map forward up to `steps` rooms for a believable path, and stops at the top of the
+ * depth however many rows it has, so a shot can ask for more steps than the map is tall.
+ */
 function walkTo(run, steps) {
   // start from the middle mouth of the spire, so the walk sits in the centre lanes on screen
   let handle = { row: 0, index: Math.floor(run.map.rows[0].length / 2) };
   for (let step = 0; step < steps; step++) {
-    const node = run.map.rows[handle.row][handle.index];
+    const row = run.map.rows[handle.row];
+    const node = row && row[handle.index];
+    if (!node) break;
     node.visited = true;
     run.map.current = handle;
     run.map.cleared = handle.row + 1;
     run.map.open = node.links.map((index) => ({ row: handle.row + 1, index }));
-    if (step === steps - 1) break;
+    if (step === steps - 1 || node.links.length === 0) break;
     // the middle link keeps the walk near the centre lanes, where rooms still fork two ways
     handle = { row: handle.row + 1, index: node.links[Math.floor(node.links.length / 2)] };
   }

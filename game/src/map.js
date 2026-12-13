@@ -5,7 +5,7 @@
 export const ROOM_TYPES = {
   combat: { name: 'Hollow', glyph: 'blade', color: '#ff8d6b', hint: 'A fight with the spire’s ordinary horrors.' },
   elite: { name: 'Warden', glyph: 'skull', color: '#ff5c8a', hint: 'An elite: harder, and it drops a relic.' },
-  rest: { name: 'Emberbed', glyph: 'flame', color: '#ffc14d', hint: 'Rest: mend 30% HP, or forge a card into its + form.' },
+  rest: { name: 'Emberbed', glyph: 'flame', color: '#ffc14d', hint: 'Rest: mend 35% HP, or forge a card into its + form.' },
   shop: { name: 'Glimmarket', glyph: 'coin', color: '#6ff0c0', hint: 'Spend glims on cards, relics and a cut of the deck.' },
   event: { name: 'Whisper', glyph: 'spiral', color: '#b58cff', hint: 'A choice with a price.' },
   boss: { name: 'Depth Boss', glyph: 'crown', color: '#ff4d6d', hint: 'The depth boss. Beat it to descend.' },
@@ -13,7 +13,9 @@ export const ROOM_TYPES = {
 
 export const DEPTH_NAMES = ['The Sporeway', 'The Rotgallery', 'The Hollow Bloom'];
 
-const ROWS = 9;
+// Seven rooms to a depth, twenty-one to a run: long enough to build a deck, short enough that the
+// attrition of three depths is survivable by someone who plans their route.
+const ROWS = 7;
 const LANES = 5;
 
 /**
@@ -74,9 +76,10 @@ function roomType(rng, row, depth) {
   if (row === ROWS - 2) return rng.chance(0.65) ? 'rest' : 'shop';
   const roll = rng.float();
   if (row >= 3 && roll < 0.08 + depth * 0.02) return 'elite';
-  if (roll < 0.26) return 'event';
-  if (roll < 0.34) return 'shop';
-  if (roll < 0.42) return 'rest';
+  // the spire is a war of attrition, so a depth has to offer real chances to mend along the way
+  if (roll < 0.22) return 'event';
+  if (roll < 0.30) return 'shop';
+  if (roll < 0.46) return 'rest';
   return 'combat';
 }
 

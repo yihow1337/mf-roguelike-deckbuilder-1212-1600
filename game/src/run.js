@@ -169,7 +169,10 @@ export function createRun(seed, fx, audio) {
     run.depth += 1;
     run.stats.depthReached = run.depth;
     run.map = makeMap(run.rng, run.depth);
-    run.player.hp = Math.min(run.player.maxHp, run.player.hp + 20);
+    // A boss is the toll for the stairs, and the lamp burns brighter for it: the Lanternwright
+    // comes out of every depth with a larger pool, or the third one is pure attrition.
+    run.player.maxHp += 12;
+    run.player.hp = Math.min(run.player.maxHp, run.player.hp + 28);
     run.message = `Depth ${run.depth} — ${run.map.name}`;
     run.scene = 'map';
   }
@@ -177,9 +180,14 @@ export function createRun(seed, fx, audio) {
   // ---- rest, shop, events -------------------------------------------------------------
 
   /** Emberbed: mend, or forge one card into its + form. */
+  /** What an emberbed is worth right now. The rest screen prints this, so it cannot drift. */
+  function mendAmount() {
+    return Math.round(run.player.maxHp * 0.35) + relicTotal(run.relics, 'restBonus');
+  }
+
   function restMend() {
     if (!run.rest || run.rest.done) return;
-    const healed = Math.round(run.player.maxHp * 0.35) + relicTotal(run.relics, 'restBonus');
+    const healed = mendAmount();
     run.player.hp = Math.min(run.player.maxHp, run.player.hp + healed);
     run.rest.done = true;
     run.rest.healed = healed;
@@ -345,6 +353,7 @@ export function createRun(seed, fx, audio) {
     takeReward,
     leaveReward,
     descend,
+    mendAmount,
     restMend,
     restForge,
     openSelect,

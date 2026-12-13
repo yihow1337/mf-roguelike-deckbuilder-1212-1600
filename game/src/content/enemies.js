@@ -53,7 +53,7 @@ export const ENEMIES = {
     name: 'Mire Bishop', art: 'bishop', tier: 'basic', hp: [28, 33],
     moves: {
       sermon: { name: 'Damp Sermon', ops: [curse('weak', 2), curse('vulnerable', 1)] },
-      censer: { name: 'Censer Swing', ops: [strike(11)] },
+      censer: { name: 'Censer Swing', ops: [strike(10)] },
       drip: { name: 'Drip', ops: [strike(5), curse('spores', 2)] },
     },
     pattern: ['sermon', 'censer', 'drip'],
@@ -61,15 +61,15 @@ export const ENEMIES = {
   glasshound: {
     name: 'Glasshound', art: 'hound', tier: 'basic', hp: [24, 29],
     moves: {
-      lunge: { name: 'Lunge', ops: [strike(8, 2)] },
-      howl: { name: 'Shardhowl', ops: [empower('might', 3)] },
+      lunge: { name: 'Lunge', ops: [strike(7, 2)] },
+      howl: { name: 'Shardhowl', ops: [empower('might', 2)] },
     },
     pattern: ['lunge', 'howl', 'lunge'],
   },
   hollowchorister: {
     name: 'Hollow Chorister', art: 'chorister', tier: 'basic', hp: [30, 35],
     moves: {
-      chant: { name: 'Low Chant', ops: [strike(13)] },
+      chant: { name: 'Low Chant', ops: [strike(12)] },
       wall: { name: 'Wall of Voices', ops: [guard(10), empower('resolve', 1)] },
     },
     pattern: ['chant', 'wall'],
@@ -79,7 +79,7 @@ export const ENEMIES = {
   rotknight: {
     name: 'Rotknight', art: 'knight', tier: 'basic', hp: [40, 46],
     moves: {
-      cleave: { name: 'Cleave', ops: [strike(16)] },
+      cleave: { name: 'Cleave', ops: [strike(14)] },
       brace: { name: 'Brace', ops: [guard(14), strike(6)] },
       rend: { name: 'Rend', ops: [strike(9), curse('frail', 2)] },
     },
@@ -135,22 +135,24 @@ export const ENEMIES = {
     pattern: ['sporecloud', 'rootbind', 'petalflare', 'surge'],
   },
   carillon: {
-    name: 'Carillon of Ash', art: 'carillon', tier: 'boss', hp: [122, 122],
+    name: 'Carillon of Ash', art: 'carillon', tier: 'boss', hp: [106, 106],
     moves: {
-      toll: { name: 'Great Toll', ops: [strike(19)] },
+      toll: { name: 'Great Toll', ops: [strike(16)] },
       ashfall: { name: 'Ashfall', ops: [strike(6, 3)] },
-      resonate: { name: 'Resonate', ops: [empower('might', 4), guard(12)] },
-      mute: { name: 'Mute the Lamp', ops: [curse('weak', 3), curse('frail', 3), strike(6)] },
+      // Might here compounds every cycle, so it climbs slowly: the bell wins long fights, not fast ones
+      resonate: { name: 'Resonate', ops: [empower('might', 2), guard(10)] },
+      mute: { name: 'Mute the Lamp', ops: [curse('weak', 2), curse('frail', 2), strike(6)] },
     },
     pattern: ['ashfall', 'resonate', 'mute', 'toll'],
   },
   hollowbloom: {
-    name: 'The Hollow Bloom', art: 'hollowboss', tier: 'boss', hp: [168, 168],
+    name: 'The Hollow Bloom', art: 'hollowboss', tier: 'boss', hp: [140, 140],
     moves: {
-      devour: { name: 'Devour', ops: [strike(24)] },
-      monsoon: { name: 'Spore Monsoon', ops: [strike(7, 3), curse('spores', 4)] },
-      regrow: { name: 'Regrow', ops: [mend(16), guard(15)] },
-      collapse: { name: 'Collapse', ops: [curse('vulnerable', 3), strike(14)] },
+      devour: { name: 'Devour', ops: [strike(20)] },
+      monsoon: { name: 'Spore Monsoon', ops: [strike(6, 3), curse('spores', 4)] },
+      // Regrow used to undo a whole turn of damage; now it is a wall to break, not a reset
+      regrow: { name: 'Regrow', ops: [mend(10), guard(12)] },
+      collapse: { name: 'Collapse', ops: [curse('vulnerable', 2), strike(14)] },
     },
     pattern: ['monsoon', 'collapse', 'regrow', 'devour'],
   },
