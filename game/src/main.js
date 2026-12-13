@@ -7,6 +7,8 @@ import { createRun } from './run.js';
 import { drawBattle } from './ui/battle_view.js';
 import { drawMap } from './ui/map_view.js';
 import { drawReward } from './ui/reward_view.js';
+// input sits with the screens it reads: every screen it routes a click or a key to is above it
+import { installInput } from './input.js';
 import { drawShop } from './ui/shop_view.js';
 import { drawEvent, drawRest } from './ui/room_view.js';
 import { drawDeck, drawHelp } from './ui/deck_view.js';
@@ -14,7 +16,6 @@ import { drawDeath, drawTitle, drawVictory } from './ui/end_view.js';
 import { seedFromUrl } from './rng.js';
 import { createEffects } from './effects.js';
 import { createAudio } from './audio.js';
-import { installInput } from './input.js';
 import { applyShot } from './shots.js';
 
 const canvas = document.getElementById('stage');
@@ -51,6 +52,10 @@ const session = {
     session.startRun();
   },
 };
+
+// A handle for the browser console: `sporelight.run` is the live run, so a curious player (or a
+// test driving the page) can read the state the screens are drawn from.
+window.sporelight = session;
 
 /** Keeps the 1280×720 stage sharp and centred at whatever size the window is. */
 function fitCanvas() {

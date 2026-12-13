@@ -2,7 +2,7 @@
 // the top, with every branch drawn so the road ahead is obvious before you commit to it.
 
 import { COLORS } from './theme.js';
-import { bar, inside, panel, pill, paragraph, text } from './draw.js';
+import { bar, inside, measure, panel, pill, paragraph, text } from './draw.js';
 import { drawIcon } from './icons.js';
 import { drawRelicGlyph } from './art.js';
 import { relicById } from '../content/relics.js';
@@ -44,13 +44,14 @@ export function drawMap(ctx, run, view) {
         if (!target) continue;
         const to = position(target);
         const live = map.current && map.current.row === r && map.current.index === node.index;
+        const walked = node.visited && target.visited;
         ctx.save();
-        ctx.strokeStyle = live ? 'rgba(255,255,255,0.9)' : node.visited ? 'rgba(170,205,240,0.6)' : 'rgba(128,165,208,0.55)';
-        ctx.lineWidth = live ? 3.6 : 2.4;
-        if (!live) ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = live || walked ? 'rgba(255,255,255,0.9)' : 'rgba(128,165,208,0.55)';
+        ctx.lineWidth = live || walked ? 3.6 : 2.4;
+        if (!live && !walked) ctx.setLineDash([6, 6]);
         ctx.beginPath();
-        ctx.moveTo(from.x, from.y - 24);
-        ctx.quadraticCurveTo((from.x + to.x) / 2, (from.y + to.y) / 2, to.x, to.y + 24);
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
         ctx.stroke();
         ctx.restore();
       }
@@ -63,25 +64,28 @@ export function drawMap(ctx, run, view) {
       const type = ROOM_TYPES[node.type];
       const open = isOpen(r, index);
       const here = map.current && map.current.row === r && map.current.index === index;
-      const radius = node.type === 'boss' ? 34 : open ? 26 : 22;
+      const radius = node.type === 'boss' ? 38 : open ? 31 : 26;
       const hovered = inside({ x: at.x - radius, y: at.y - radius, w: radius * 2, h: radius * 2 }, view.pointer.x, view.pointer.y);
       const chosen = view.mapCursor === r * 10 + index;
       ctx.save();
       if (open) {
         ctx.shadowColor = type.color;
-        ctx.shadowBlur = 24 + Math.sin(view.time * 3) * 8;
+        ctx.shadowBlur = 26 + Math.sin(view.time * 3) * 8;
       }
       ctx.beginPath();
       ctx.arc(at.x, at.y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = here ? 'rgba(255,255,255,0.95)' : open ? 'rgba(20,32,48,0.98)' : 'rgba(13,20,32,0.92)';
+      // each room is washed in its own colour, so the road reads as colour before it reads as icons
+      ctx.fillStyle = here ? 'rgba(255,255,255,0.95)'
+        : open ? tint(type.color, 0.3)
+          : node.visited ? 'rgba(14,21,33,0.95)' : tint(type.color, 0.13);
       ctx.fill();
-      ctx.strokeStyle = here ? '#ffffff' : open || chosen ? type.color : 'rgba(110,140,175,0.45)';
-      ctx.lineWidth = open || chosen ? 3.2 : 1.8;
+      ctx.strokeStyle = here ? '#ffffff' : open || chosen ? type.color : tint(type.color, 0.6);
+      ctx.lineWidth = open || chosen ? 3.6 : 2.2;
       ctx.stroke();
       ctx.restore();
       ctx.save();
-      ctx.globalAlpha = open || here || node.visited ? 1 : 0.55;
-      drawIcon(ctx, type.glyph, at.x, at.y, radius * 1.05, here ? '#14202f' : type.color);
+      ctx.globalAlpha = open || here || node.visited ? 1 : 0.85;
+      drawIcon(ctx, type.glyph, at.x, at.y, radius * 1.1, here ? '#14202f' : type.color);
       ctx.restore();
       if (chosen || (open && hovered)) {
         ctx.save();
@@ -93,9 +97,15 @@ export function drawMap(ctx, run, view) {
         ctx.stroke();
         ctx.restore();
       }
-      if (node.type === 'boss' || node.type === 'elite' || open) {
-        text(ctx, type.name.toUpperCase(), at.x, at.y + radius + 18, {
-          size: node.type === 'boss' ? 16 : 13, weight: 800, align: 'center', color: type.color, letterSpacing: 1.4, title: true,
+      if (node.type === 'boss' || open) {
+        // The rooms sit closer together than a caption is wide, so the name rides on its own
+        // opaque plate under the node: it stays readable whatever it crosses.
+        const label = type.name.toUpperCase();
+        const size = node.type === 'boss' ? 16 : 13;
+        const width = measure(ctx, label, { size, weight: 800, title: true }) + 22;
+        pill(ctx, at.x - width / 2, at.y + radius + 4, width, size + 11, label, {
+          fill: 'rgba(6,10,17,0.96)', stroke: type.color, color: type.color,
+          size, radius: 7, lineWidth: 1.6, title: true,
         });
       }
       regions.nodes.push({ rect: { x: at.x - radius - 6, y: at.y - radius - 6, w: radius * 2 + 12, h: radius * 2 + 12 }, row: r, index, open });
@@ -123,6 +133,12 @@ export function drawMap(ctx, run, view) {
     { key: 'H', label: 'help' },
   ]);
   return regions;
+}
+
+/** A hex colour at an alpha, for the colour wash inside a room node. */
+function tint(hex, alpha) {
+  const value = parseInt(hex.slice(1), 16);
+  return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${alpha})`;
 }
 
 /** Depth background: a shaft of rock with drifting spores. */

@@ -32,13 +32,13 @@ export function drawReward(ctx, run, view) {
     size: 20, weight: 800, align: 'center', color: reward.takenCard ? COLORS.faint : COLORS.cyan, letterSpacing: 3, title: true,
   });
 
-  const scale = 1.22;
-  const spacing = CARD_W * scale + 34;
+  const scale = reward.cards.length > 3 ? 1.18 : 1.34;
+  const spacing = CARD_W * scale + 30;
   const startX = 640 - ((reward.cards.length - 1) * spacing) / 2;
   reward.cards.forEach((entry, index) => {
     const card = resolveCard(entry);
     const x = startX + index * spacing;
-    const y = 380;
+    const y = 376;
     const rect = {
       x: x - (CARD_W * scale) / 2,
       y: y - (CARD_H * scale) / 2,

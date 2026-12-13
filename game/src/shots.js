@@ -128,7 +128,8 @@ function battleShot(session) {
 function mapShot(session) {
   const run = session.run;
   run.depth = 2;
-  run.map = makeMap(makeRng(12), 2);
+  // this depth forks into an elite and a plain fight right where the walk stops
+  run.map = makeMap(makeRng(24), 2);
   walkTo(run, 4);
   run.player.hp = 63;
   run.player.maxHp = 88;
@@ -223,7 +224,8 @@ function deathShot(session) {
 
 /** Walks the map forward `steps` rooms, always taking the first link, for a believable path. */
 function walkTo(run, steps) {
-  let handle = { row: 0, index: 0 };
+  // start from the middle mouth of the spire, so the walk sits in the centre lanes on screen
+  let handle = { row: 0, index: Math.floor(run.map.rows[0].length / 2) };
   for (let step = 0; step < steps; step++) {
     const node = run.map.rows[handle.row][handle.index];
     node.visited = true;
@@ -231,7 +233,8 @@ function walkTo(run, steps) {
     run.map.cleared = handle.row + 1;
     run.map.open = node.links.map((index) => ({ row: handle.row + 1, index }));
     if (step === steps - 1) break;
-    handle = { row: handle.row + 1, index: node.links[0] };
+    // the middle link keeps the walk near the centre lanes, where rooms still fork two ways
+    handle = { row: handle.row + 1, index: node.links[Math.floor(node.links.length / 2)] };
   }
 }
 

@@ -155,10 +155,11 @@ function drawMapStrip(ctx, run) {
     size: 14, weight: 800, align: 'center', color: COLORS.cyan, letterSpacing: 2.2, title: true,
   });
   const rows = run.map.rows;
-  const step = (h - 62) / rows.length;
+  // the stack stops short of the bottom edge so the ring around "you are here" clears the caption
+  const step = (h - 76) / rows.length;
   const here = run.map.current ? run.map.current.row : -1;
   const nodeX = (row, i) => x + w / 2 + (row.length === 1 ? 0 : (i / (row.length - 1) - 0.5) * 62);
-  const rowY = (r) => y + h - 18 - r * step;
+  const rowY = (r) => y + h - 34 - r * step;
   ctx.save();
   ctx.strokeStyle = 'rgba(110,150,195,0.35)';
   ctx.lineWidth = 1.4;
@@ -199,7 +200,7 @@ function drawMapStrip(ctx, run) {
       drawIcon(ctx, 'crown', x + w / 2, rowY(r) - 20, 16, ROOM_TYPES.boss.color);
     }
   }
-  text(ctx, `ROOM ${run.map.cleared}/${rows.length}`, x + w / 2, y + h - 4, {
+  text(ctx, `ROOM ${run.map.cleared}/${rows.length}`, x + w / 2, y + h - 8, {
     size: 12, weight: 800, align: 'center', color: COLORS.faint, letterSpacing: 1.2,
   });
 }
