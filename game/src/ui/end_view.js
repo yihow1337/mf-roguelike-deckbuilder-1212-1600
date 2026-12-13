@@ -5,8 +5,8 @@ import { COLORS } from './theme.js';
 import { bar, glow, inside, panel, text } from './draw.js';
 import { drawIcon } from './icons.js';
 import { drawCreature, drawHero, drawRelicGlyph } from './art.js';
-import { relicById } from '../content/relics.js';
-import { resolveCard } from '../content/cards.js';
+import { RELICS, relicById } from '../content/relics.js';
+import { CARDS, resolveCard } from '../content/cards.js';
 import { drawCard } from './card_view.js';
 import { upgradeCount } from '../deck.js';
 import { drawKeyHints } from './hud.js';
@@ -37,7 +37,9 @@ export function drawTitle(ctx, run, view) {
   text(ctx, 'DESCENT OF THE HOLLOW BLOOM', 640, 214, {
     size: 22, weight: 800, align: 'center', color: COLORS.bloom, title: true, letterSpacing: 7,
   });
-  text(ctx, 'A roguelike deckbuilder: 49 cards, 16 relics, three depths of rooms and one lamp.', 640, 250, {
+  // counted from the content tables, so the pitch cannot drift away from the game
+  const pitch = `A roguelike deckbuilder: ${CARDS.length} cards, ${RELICS.length} relics, three depths of rooms and one lamp.`;
+  text(ctx, pitch, 640, 250, {
     size: 17, weight: 600, align: 'center', color: COLORS.dim,
   });
 

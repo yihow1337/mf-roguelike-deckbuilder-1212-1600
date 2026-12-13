@@ -75,7 +75,9 @@ function roomType(rng, row, depth) {
   if (row === 0) return 'combat';
   if (row === ROWS - 2) return rng.chance(0.65) ? 'rest' : 'shop';
   const roll = rng.float();
-  if (row >= 3 && roll < 0.08 + depth * 0.02) return 'elite';
+  // a short depth has few rows to spare, so wardens start earlier and are likelier deeper down:
+  // they are where relics come from, and a run that never meets one never grows teeth
+  if (row >= 2 && roll < 0.12 + depth * 0.03) return 'elite';
   // the spire is a war of attrition, so a depth has to offer real chances to mend along the way
   if (roll < 0.22) return 'event';
   if (roll < 0.30) return 'shop';

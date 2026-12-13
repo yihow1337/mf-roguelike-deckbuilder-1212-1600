@@ -1,4 +1,4 @@
-// The card library of the Lanternwright: 49 cards, each a plain record of declarative ops that
+// The card library of the Lanternwright: every card is a plain record of declarative ops that
 // combat.js resolves. Two resources tie them together:
 //   Bloom   — spore-light your skills gather; payoff cards spend all of it at once.
 //   Spores  — a stacking rot on an enemy that bites at the end of its turn; some cards double
